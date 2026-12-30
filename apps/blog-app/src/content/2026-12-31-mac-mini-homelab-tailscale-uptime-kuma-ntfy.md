@@ -1,16 +1,16 @@
 ---
 title: "Homelab Part 2: Tailscale, Auto Power-On and Phone Alerts for a 2012 Mac mini"
-slug: 2026-12-30-mac-mini-homelab-tailscale-uptime-kuma-ntfy
+slug: 2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy
 description: My 2012 Mac mini homelab now starts by itself after a power cut, blocks ads on my phone over cellular with Tailscale and Pi-hole, and sends an alert to my phone when something goes down. Here is the setup, the Tailscale billing trap, and why every device in Pi-hole looked the same.
 categories: ['homelab', 'linux', 'docker', 'self-hosted', 'tailscale']
 coverImage: https://dalenguyen.me/assets/images/blog/mac-mini-2012-homelab-ubuntu-docker-pihole.png
 profileImage: assets/images/dale-nguyen-avatar.webp
-published: 2026-12-30T12:00:00.000Z
+published: 2026-12-31T12:00:00.000Z
 author: Dale Nguyen
 draft: false
 ---
 
-In [part 1](/blog/2026-12-29-mac-mini-2012-homelab-ubuntu-docker-pihole), I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole. At the end it worked, but only at home, and only while nobody pulled the plug.
+In [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole), I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole. At the end it worked, but only at home, and only while nobody pulled the plug.
 
 This post fixes that. The server now:
 
@@ -196,4 +196,4 @@ The last case is the real limit. Uptime Kuma runs on the Mac mini, so when the M
 
 The Mac mini barely notices any of it. The weakest part of the setup is now the 14-year-old SSD, so the next step is backups: the compose files, the `.env` passwords and the app data, copied off the machine every night.
 
-If you missed it, [part 1](/blog/2026-12-29-mac-mini-2012-homelab-ubuntu-docker-pihole) covers the Ubuntu install, Docker, Pi-hole and the router setting that took my server offline.
+If you missed it, [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole) covers the Ubuntu install, Docker, Pi-hole and the router setting that took my server offline.
