@@ -1,4 +1,15 @@
-import { Component, computed, signal, ViewEncapsulation } from '@angular/core'
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core'
+import type { DnsScene, Outcome, SetupKey } from './dns-scene'
 
 interface Hop {
   label: string
@@ -6,7 +17,7 @@ interface Hop {
 }
 
 interface Setup {
-  key: string
+  key: SetupKey
   label: string
   path: Hop[]
   inLog: boolean
@@ -62,7 +73,17 @@ const SETUPS: Setup[] = [
 
       <div class="tabs">
         @for (s of setups; track s.key) {
-          <button type="button" [class.active]="s.key === picked()" (click)="picked.set(s.key)">{{ s.label }}</button>
+          <button type="button" [class.active]="s.key === picked()" (click)="pick(s.key)">{{ s.label }}</button>
+        }
+      </div>
+
+      <div class="stage" #stage [hidden]="!has3d()">
+        <div class="controls">
+          <button type="button" class="send" [disabled]="busy()" (click)="send(false)">Look up github.com</button>
+          <button type="button" class="send ad" [disabled]="busy()" (click)="send(true)">Look up doubleclick.net</button>
+        </div>
+        @if (result(); as r) {
+          <div class="result" [class.bad]="r.tone === 'bad'">{{ r.screen.replace('\n', ' - ') }}</div>
         }
       </div>
 
@@ -108,11 +129,64 @@ const SETUPS: Setup[] = [
       .log.yes { color: #5ad19a; background: #10241a; border-color: #235a3c; }
       .note { margin: 0; color: #9aa7b5; font-size: 14px; }
       .note b { color: #e6edf3; }
+      .stage { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+        background: linear-gradient(#e9f1f7, #cfe0ee); border: 1px solid #30363d; }
+      .stage[hidden] { display: none; }
+      .stage canvas { display: block; width: 100%; height: 100%; }
+      .controls { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .send { flex: 0 1 auto; background: #14213a; color: #f7f7f2; border-color: #14213a; font-weight: 600; }
+      .send.ad { background: #e23d3d; border-color: #e23d3d; }
+      .send:disabled { opacity: 0.55; cursor: default; }
+      .result { position: absolute; left: 10px; bottom: 10px; font-size: 13px; font-weight: 700; color: #fff;
+        background: #25b36b; border-radius: 8px; padding: 4px 10px; }
+      .result.bad { background: #e23d3d; }
+      @media (max-width: 520px) { .stage { aspect-ratio: 4 / 3; } .send { font-size: 12px; padding: 4px 8px; } }
     `,
   ],
 })
 export class DnsReachComponent {
   readonly setups = SETUPS
-  readonly picked = signal('normal')
+  readonly picked = signal<SetupKey>('normal')
   readonly setup = computed(() => SETUPS.find((s) => s.key === this.picked()) ?? SETUPS[0])
+  readonly has3d = signal(false)
+  readonly busy = signal(false)
+  readonly result = signal<Outcome | null>(null)
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage')
+  private scene?: DnsScene
+  private destroyed = false
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true
+      this.scene?.dispose()
+    })
+    // Browser-only: three.js loads after first render. Without WebGL the
+    // stage stays hidden and the 2D path below is the whole widget.
+    afterNextRender(async () => {
+      try {
+        const { createDnsScene } = await import('./dns-scene')
+        this.has3d.set(true)
+        const scene = await createDnsScene(this.stage().nativeElement)
+        if (this.destroyed) return scene.dispose()
+        this.scene = scene
+      } catch {
+        this.has3d.set(false)
+      }
+    })
+  }
+
+  pick(key: SetupKey) {
+    this.picked.set(key)
+    this.result.set(null)
+  }
+
+  send(ad: boolean) {
+    if (!this.scene || this.busy()) return
+    this.busy.set(true)
+    this.result.set(null)
+    this.scene.play(this.picked(), ad, (o) => {
+      this.result.set(o)
+      this.busy.set(false)
+    })
+  }
 }
