@@ -170,7 +170,8 @@ Always confirm in the browser at the real content width, not a wide viewport (se
 
 ## 6. 3D scene with three.js
 
-Split it in two files. The component stays small and SSR-safe. The scene module holds all
+Use this for any subject where depth or movement helps: a network, a molecule, a stack of
+layers, a machine part, a city. Build the objects the article talks about. Split it in two files. The component stays small and SSR-safe. The scene module holds all
 three.js code and loads only in the browser, so three.js becomes its own lazy chunk.
 
 **Widget component** - render the 2D widget as usual, and add a stage that is hidden until
