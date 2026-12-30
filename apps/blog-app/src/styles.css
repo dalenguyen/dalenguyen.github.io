@@ -295,6 +295,100 @@
   --chart-toggle: #ebf1f7;
 }
 
+/* --- Spring: dark ------------------------------------------------------ */
+[data-season='spring'] {
+  --bg: 17 21 18; /* #111512 */
+  --surface: 24 30 26; /* #181e1a */
+  --surface-2: 33 41 35; /* #212923 */
+  --border: 51 64 58; /* #33403a */
+
+  --fg: 241 245 239; /* #f1f5ef - 16.7:1 on bg */
+  --fg-muted: 179 194 182; /* #b3c2b6 - 9.9:1 on bg */
+
+  --accent: 244 154 193; /* #f49ac1 - blossom pink, 9.0:1 on bg */
+  --accent-fill: 176 48 106; /* #b0306a - white text on it is 6.0:1 */
+  --accent-fg: 255 255 255;
+  --accent-2: 154 210 122; /* #9ad27a - new leaf, 10.4:1 on bg */
+
+  --chart-card: #181e1a;
+  --chart-border: #33403a;
+  --chart-fg: #f1f5ef;
+  --chart-muted: #b3c2b6;
+  --chart-axis: #b3c2b6; /* 9.1:1 on chart-card */
+  --chart-toggle: #141915;
+}
+
+/* --- Spring: light ----------------------------------------------------- */
+.light[data-season='spring'] {
+  --bg: 251 249 250; /* #fbf9fa */
+  --surface: 255 255 255;
+  --surface-2: 245 238 242; /* #f5eef2 */
+  --border: 230 216 223; /* #e6d8df */
+
+  --fg: 34 22 28; /* #22161c - 16.7:1 on bg */
+  --fg-muted: 106 85 96; /* #6a5560 - 6.5:1 on bg */
+
+  /* Darker than the dark-mode pink: #f49ac1 on white is far below AA. */
+  --accent: 176 42 100; /* #b02a64 - 6.0:1 on bg */
+  --accent-fill: 176 42 100; /* white text on it is 6.2:1 */
+  --accent-fg: 255 255 255;
+  --accent-2: 47 122 42; /* #2f7a2a - leaf green, 5.1:1 on bg */
+
+  --chart-card: #ffffff;
+  --chart-border: #e6d8df;
+  --chart-fg: #22161c;
+  --chart-muted: #6a5560;
+  --chart-axis: #6a5560; /* 6.8:1 on chart-card */
+  --chart-toggle: #f5eef2;
+}
+
+/* --- Summer: dark ------------------------------------------------------ */
+[data-season='summer'] {
+  --bg: 14 19 22; /* #0e1316 */
+  --surface: 21 28 32; /* #151c20 */
+  --surface-2: 30 40 45; /* #1e282d */
+  --border: 48 64 74; /* #30404a */
+
+  --fg: 243 241 234; /* #f3f1ea - 16.5:1 on bg */
+  --fg-muted: 188 195 196; /* #bcc3c4 - 10.5:1 on bg */
+
+  --accent: 255 179 71; /* #ffb347 - sun orange, 10.5:1 on bg */
+  --accent-fill: 168 80 12; /* #a8500c - white text on it is 5.5:1 */
+  --accent-fg: 255 255 255;
+  --accent-2: 79 209 197; /* #4fd1c5 - sea turquoise, 10.0:1 on bg */
+
+  --chart-card: #151c20;
+  --chart-border: #30404a;
+  --chart-fg: #f3f1ea;
+  --chart-muted: #bcc3c4;
+  --chart-axis: #bcc3c4; /* 9.6:1 on chart-card */
+  --chart-toggle: #11171a;
+}
+
+/* --- Summer: light ----------------------------------------------------- */
+.light[data-season='summer'] {
+  --bg: 255 251 243; /* #fffbf3 */
+  --surface: 255 255 255;
+  --surface-2: 251 241 223; /* #fbf1df */
+  --border: 238 223 196; /* #eedfc4 */
+
+  --fg: 42 29 14; /* #2a1d0e - 15.9:1 on bg */
+  --fg-muted: 107 90 69; /* #6b5a45 - 6.4:1 on bg */
+
+  /* Darker than the dark-mode orange: #ffb347 on white is far below AA. */
+  --accent: 168 71 0; /* #a84700 - 5.7:1 on bg */
+  --accent-fill: 168 71 0; /* white text on it is 5.9:1 */
+  --accent-fg: 255 255 255;
+  --accent-2: 15 118 110; /* #0f766e - deep teal, 5.3:1 on bg */
+
+  --chart-card: #ffffff;
+  --chart-border: #eedfc4;
+  --chart-fg: #2a1d0e;
+  --chart-muted: #6b5a45;
+  --chart-axis: #6b5a45; /* 6.6:1 on chart-card */
+  --chart-toggle: #fbf1df;
+}
+
 html,
 body {
   height: 100%;

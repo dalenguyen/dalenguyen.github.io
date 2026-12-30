@@ -84,8 +84,8 @@ Unmatched `/api/*` paths fall through to `src/server/routes/[...].ts`.
 
 ## Seasonal themes
 
-The site can put on a costume for a date range (Halloween, Christmas, Autumn and Winter
-ship today; New Year needs its commented-out `SEASON_WINDOWS` entry enabled,
+The site can put on a costume for a date range (Halloween, Christmas, and all four
+seasons ship today, so every day has a theme; New Year needs its commented-out `SEASON_WINDOWS` entry enabled,
 its two CSS blocks, and a theme folder - see Adding a season below). Code lives in
 `libs/portfolio/shell/ui/src/lib/season/`.
 

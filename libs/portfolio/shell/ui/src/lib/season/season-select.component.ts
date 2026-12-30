@@ -10,8 +10,8 @@ import { SeasonService } from './season.service'
  * added. The options come from the season registry, so shipping a new season
  * adds its entry here without touching this file.
  *
- * "Auto" is the default and means "follow the calendar" — Autumn appears on
- * its own from late September and Winter from late December. Halloween takes
+ * "Auto" is the default and means "follow the calendar" — Spring, Summer,
+ * Autumn and Winter each start on their equinox or solstice. Halloween takes
  * over for its last week of October, and Christmas for Dec 18-26. The picker
  * is for visitors who want it early, or not at all.
  */
