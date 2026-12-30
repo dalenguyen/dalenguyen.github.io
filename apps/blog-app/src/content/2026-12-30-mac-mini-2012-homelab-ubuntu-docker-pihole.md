@@ -235,6 +235,6 @@ Yes. A 14-year-old computer now has a job, and I have a place to try things. If 
 2. Test network changes **from the server**, not from my laptop.
 3. Write down the router's old settings before I change them.
 
-Next I want the Mac mini to start by itself after a power cut, and then I will pick the next app.
+**Next:** in [part 2](/blog/2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy), the Mac mini starts by itself after a power cut, I reach it from anywhere with Tailscale, and my phone gets an alert when something goes down.
 
 If you want to see how the parts of a homelab fit together, I also built a set of interactive 3D lessons: [Homelab, Hands On](https://how-to-homelab.vercel.app/).
