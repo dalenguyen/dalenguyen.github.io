@@ -76,3 +76,5 @@ apps/blog-app/public/assets/
 
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
+# graphify knowledge graph output
+graphify-out/
