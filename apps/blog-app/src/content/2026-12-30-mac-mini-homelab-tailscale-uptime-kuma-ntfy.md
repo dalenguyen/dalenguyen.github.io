@@ -78,6 +78,8 @@ Open the link that it prints and sign in. Two of these options need a reason:
 - **`--accept-dns=false`** keeps the server on its own DNS settings. The server must not send its own lookups through Tailscale to itself.
 - **`--advertise-routes=192.168.1.50/32`** lets other Tailscale devices reach the server's home address, and only that one address. In part 1, Pi-hole's port 53 is tied to `192.168.1.50`. It does not answer on the server's Tailscale address (`100.x.x.x`). With this route, a phone on cellular can still send DNS to `192.168.1.50`, and I did not have to change the Pi-hole setup.
 
+<div data-chart="dns-route">Comparison: where a phone on cellular sends its DNS query - to the server's Tailscale address (no answer), to 192.168.1.50 without a route (no answer), or to 192.168.1.50 with the /32 route (Pi-hole answers). Enable JavaScript to view.</div>
+
 I installed Tailscale directly on Ubuntu, not in Docker. It is part of the network, so it should not depend on Docker.
 
 ### Approve it in the admin console
@@ -111,6 +113,8 @@ There were two steps between the phone and Pi-hole:
 1. By default, Tailscale replaces the source address of subnet route traffic with the server's own address. This is called SNAT.
 2. Docker then passes the query into the container from its gateway, `172.18.0.1`.
 
+<div data-chart="snat">Toggle: with SNAT on, the phone's query reaches Pi-hole from 172.18.0.1. With SNAT off, it keeps the phone's 100.x address. Enable JavaScript to view.</div>
+
 The fix is one setting:
 
 ```bash
@@ -119,7 +123,7 @@ sudo tailscale set --snat-subnet-routes=false
 
 After that, the log showed my phone by its Tailscale address, `100.x.x.x`. Ad blocking works the same both ways. The only difference is that you can see which device asked.
 
-To show a name and not an address, open Pi-hole → **Settings** → **Local DNS Records**, and add a name such as `iphone` for the phone's Tailscale address. Tailscale keeps the same address for each device. Pi-hole refreshes client names about once per hour, or right away after `docker exec pihole pihole reloaddns`. You can check the record with `dig -x <tailscale-ip> @192.168.1.50`.
+To show a name and not an address, open Pi-hole → **Settings** → **Local DNS Records**, and add a name such as `iphone` for the phone's Tailscale address. Tailscale keeps the same address for each device. Pi-hole refreshes client names about once per hour, or right away after `docker exec pihole pihole reloaddns`. You can check the record with `dig -x &lt;tailscale-ip&gt; @192.168.1.50`.
 
 ## Step 3 - Uptime Kuma
 
@@ -171,6 +175,14 @@ Two decisions here:
 
 - **Use the public server, not one on the homelab.** If the homelab is down, a ntfy server on the same machine cannot tell you so.
 - **Pick a topic name that is hard to guess.** Topics on ntfy.sh are public, so anyone who knows the name can read the alerts. Mine contain only monitor names and up or down, but a random name costs nothing.
+
+### What this setup cannot tell you
+
+Pick a failure below and see which monitors turn red, and whether the phone gets an alert:
+
+<div data-chart="failure-alerts">Diagram: which Uptime Kuma monitors go down, and whether a ntfy alert arrives, when Pi-hole stops, the internet or router goes down, or the whole server is off. Enable JavaScript to view.</div>
+
+The last case is the real limit. Uptime Kuma runs on the Mac mini, so when the Mac mini is off, nothing checks and nothing sends an alert. Step 1 makes this less likely after a power cut, but it does not catch a dead SSD. For that, something outside the house must watch the server.
 
 ## Where it is now
 

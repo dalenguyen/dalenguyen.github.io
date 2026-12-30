@@ -1,0 +1,85 @@
+import { Component, computed, signal, ViewEncapsulation } from '@angular/core'
+
+interface Hop {
+  label: string
+  source: string
+  changed?: boolean
+}
+
+@Component({
+  selector: 'blog-snat',
+  standalone: true,
+  encapsulation: ViewEncapsulation.ShadowDom,
+  template: `
+    <div class="card">
+      <div class="header">
+        <span class="title">Who does Pi-hole think is asking?</span>
+        <span class="subtitle">One DNS query from the phone, hop by hop</span>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" [checked]="snat()" (change)="snat.set(!snat())" />
+        <span><code>--snat-subnet-routes</code> = <b>{{ snat() ? 'true (default)' : 'false' }}</b></span>
+      </label>
+
+      <ol class="hops">
+        @for (h of hops(); track h.label) {
+          <li>
+            <span class="label">{{ h.label }}</span>
+            <span class="source" [class.changed]="h.changed">from {{ h.source }}</span>
+          </li>
+        }
+      </ol>
+
+      <div class="result" [class.yes]="!snat()">
+        Query Log client: <b>{{ hops()[hops().length - 1].source }}</b>
+      </div>
+
+      <p class="note">
+        {{ snat()
+          ? 'Tailscale gives the query the server’s own address, and Docker passes it in from its gateway. Every Tailscale device looks like the same client.'
+          : 'Tailscale keeps the phone’s address. Each device shows up by its own 100.x address, and you can give it a name.' }}
+      </p>
+    </div>
+  `,
+  styles: [
+    `
+      :host { display: block; text-align: left; color: #e6edf3;
+        font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+      .card { background: #161b22; border: 1px solid #30363d; border-radius: 14px;
+        padding: 20px; margin: 22px 0; display: grid; gap: 14px; }
+      .header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+      .title { font-size: 15px; font-weight: 700; }
+      .subtitle { color: #9aa7b5; font-size: 13px; }
+      .toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+      .toggle input { width: 18px; height: 18px; accent-color: #7c9cff; }
+      code { font-size: 13px; background: #0b0f16; border: 1px solid #30363d; border-radius: 6px; padding: 1px 6px; }
+      .hops { margin: 0; padding: 14px 14px 14px 34px; background: #0b0f16; border: 1px solid #30363d;
+        border-radius: 10px; display: grid; gap: 8px; font-size: 14px; }
+      .hops li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .label { font-weight: 600; }
+      .source { color: #9aa7b5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+      .source.changed { color: #ff8a5c; }
+      .result { font-size: 14px; border-radius: 8px; padding: 8px 12px; color: #ff8a5c;
+        background: #241812; border: 1px solid #5a3420; }
+      .result.yes { color: #5ad19a; background: #10241a; border-color: #235a3c; }
+      .note { margin: 0; color: #9aa7b5; font-size: 14px; }
+    `,
+  ],
+})
+export class SnatComponent {
+  readonly snat = signal(true)
+  readonly hops = computed<Hop[]>(() =>
+    this.snat()
+      ? [
+          { label: 'Phone sends the query', source: '100.99.x.x' },
+          { label: 'Tailscale on the server (SNAT)', source: '192.168.1.50', changed: true },
+          { label: 'Docker into the Pi-hole container', source: '172.18.0.1', changed: true },
+        ]
+      : [
+          { label: 'Phone sends the query', source: '100.99.x.x' },
+          { label: 'Tailscale on the server', source: '100.99.x.x' },
+          { label: 'Docker into the Pi-hole container', source: '100.99.x.x' },
+        ],
+  )
+}
