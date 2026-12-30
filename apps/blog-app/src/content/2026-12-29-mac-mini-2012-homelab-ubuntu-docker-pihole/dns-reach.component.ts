@@ -73,7 +73,7 @@ const SETUPS: Setup[] = [
 
       <div class="tabs">
         @for (s of setups; track s.key) {
-          <button type="button" [class.active]="s.key === picked()" (click)="pick(s.key)">{{ s.label }}</button>
+          <button type="button" [class.active]="s.key === picked()" [disabled]="busy()" (click)="pick(s.key)">{{ s.label }}</button>
         }
       </div>
 
@@ -169,6 +169,7 @@ export class DnsReachComponent {
         const scene = await createDnsScene(this.stage().nativeElement)
         if (this.destroyed) return scene.dispose()
         this.scene = scene
+        scene.setSetup(this.picked())
       } catch {
         this.has3d.set(false)
       }
@@ -178,6 +179,7 @@ export class DnsReachComponent {
   pick(key: SetupKey) {
     this.picked.set(key)
     this.result.set(null)
+    this.scene?.setSetup(key)
   }
 
   send(ad: boolean) {

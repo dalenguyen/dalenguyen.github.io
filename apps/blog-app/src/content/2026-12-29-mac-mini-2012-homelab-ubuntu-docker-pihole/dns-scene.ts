@@ -23,6 +23,7 @@ export interface Outcome {
 
 export interface DnsScene {
   play(setup: SetupKey, ad: boolean, done: (o: Outcome) => void): void
+  setSetup(setup: SetupKey): void
   dispose(): void
 }
 
@@ -210,13 +211,14 @@ export async function createDnsScene(stage: HTMLElement): Promise<DnsScene> {
     wan: cable(end(router, routerPorts.right), end(globe, globePort), C.white),
   }
 
-  // A hop above the laptop: the security software answers by itself.
-  const lp = laptop.position
-  const selfHop = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(lp.x + 0.3, 1.2, lp.z + 0.4),
-    new THREE.Vector3(lp.x + 0.3, 3.1, lp.z + 0.4),
-    new THREE.Vector3(lp.x + 1.4, 2.6, lp.z + 0.4),
-  ])
+  // Security software: a wall on the laptop's own cable. Shown only for that setup.
+  const SHIELD_AT = 0.5
+  const shield = new THREE.Group()
+  shield.add(box(0.22, 1.0, 1.3, C.red, 0, 0, 0, 0.08), at(flat(word(1.9, 0.44, 'SECURITY', '#e23d3d')), 0.1, 0.03, 1.35))
+  shield.position.copy(cables.lan.getPointAt(SHIELD_AT) as V3)
+  shield.position.y = 0
+  shield.visible = false
+  world.add(shield)
 
   // --- Renderer, camera, light -------------------------------------------------
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -264,7 +266,7 @@ export async function createDnsScene(stage: HTMLElement): Promise<DnsScene> {
   }
 
   // --- Animation ---------------------------------------------------------------
-  type Leg = { curve: CatmullRomCurve3; back?: boolean; color: number; onEnd?: () => void }
+  type Leg = { curve: CatmullRomCurve3; back?: boolean; to?: number; color: number; onEnd?: () => void }
   const LEG_MS = 750
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   let legs: Leg[] = [], legStart = 0, finish: (() => void) | undefined
@@ -285,8 +287,8 @@ export async function createDnsScene(stage: HTMLElement): Promise<DnsScene> {
     }
     if (legs.length) {
       const leg = legs[0]
-      const t = Math.min(1, (now - legStart) / LEG_MS)
-      const u = leg.back ? 1 - t : t
+      const t = Math.max(0, Math.min(1, (now - legStart) / LEG_MS))
+      const u = (leg.back ? 1 - t : t) * (leg.to ?? 1)
       packet.position.copy(leg.curve.getPointAt(u) as V3)
       packet.position.y += 0.3
       packet.material = paint(leg.color)
@@ -318,7 +320,14 @@ export async function createDnsScene(stage: HTMLElement): Promise<DnsScene> {
   raf = requestAnimationFrame(frame)
 
   return {
+    setSetup(setup) {
+      shield.visible = setup === 'security'
+      screen.redraw('Ready', 'idle')
+      setLed(C.off)
+      dirty = true
+    },
     play(setup, ad, done) {
+      shield.visible = setup === 'security'
       const domain = ad ? 'doubleclick.net' : 'github.com'
       const ask = C.orange, reply = C.green, refuse = C.red, tunnel = C.blue
       screen.redraw(`${domain}?`, 'idle')
@@ -346,7 +355,10 @@ export async function createDnsScene(stage: HTMLElement): Promise<DnsScene> {
         ]
         out = { screen: '140.82.112.4\nanswered by Pi-hole', tone: 'ok' }
       } else if (setup === 'security') {
-        legs = [{ curve: selfHop, color: ask }, { curve: selfHop, back: true, color: reply }]
+        legs = [
+          { curve: cables.lan, to: SHIELD_AT, color: ask },
+          { curve: cables.lan, to: SHIELD_AT, back: true, color: refuse },
+        ]
         out = { screen: 'Answered locally\nPi-hole never asked', tone: 'bad' }
       } else {
         legs = [

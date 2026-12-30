@@ -66,6 +66,9 @@ skill is unnecessary.
 - **Bespoke component** — for anything else, write a standalone Angular component in the
   post folder. See `references/component-templates.md` for a ready-to-adapt ShadowDom,
   signal-based skeleton.
+- **3D scene (three.js)** - when a spatial model helps (a packet moving through devices,
+  a network map). `three@0.170` is already installed. Keep three.js out of the main bundle
+  and keep a 2D fallback. See section 6 of `references/component-templates.md`.
 
 ## Gotchas (read before authoring — each has bitten this codebase)
 
@@ -106,6 +109,11 @@ living reference and contains three patterns to copy from:
 - `kv-slider.component.ts` — a bespoke single-output slider (signals + computed).
 - `mount-flow.component.ts` — a bespoke step-through diagram (clickable stepper, Play/Prev/Next,
   interval cleaned up in `ngOnDestroy`).
+
+For a three.js 3D widget, copy from
+`apps/blog-app/src/content/2026-12-29-mac-mini-2012-homelab-ubuntu-docker-pihole/`:
+`dns-scene.ts` (the scene module) and `dns-reach.component.ts` (the widget that loads it).
+The toon-and-ink look is ported from the `homelab` repo (`js/models.js`, `js/scene.js`).
 
 Shared engine: `src/app/blog/charts/` (`bar-chart.component.ts`, `chart.types.ts`,
 `mount-charts.ts`). The route that mounts: `src/app/routes/blog/[slug].ts`.

@@ -168,6 +168,77 @@ labels is the ceiling for one row. Beyond that, drop the number badges, shorten 
 the row scroll instead of wrap (`flex-wrap: nowrap; overflow-x: auto` with `flex: 1 0 auto` chips).
 Always confirm in the browser at the real content width, not a wide viewport (see SKILL.md → Verify).
 
+## 6. 3D scene with three.js
+
+Split it in two files. The component stays small and SSR-safe. The scene module holds all
+three.js code and loads only in the browser, so three.js becomes its own lazy chunk.
+
+**Widget component** - render the 2D widget as usual, and add a stage that is hidden until
+the scene is ready:
+
+```ts
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, signal, viewChild, ViewEncapsulation } from '@angular/core'
+import type { MyScene } from './my-scene'   // type-only: erased at build time
+
+@Component({
+  selector: 'blog-my-3d',
+  standalone: true,
+  encapsulation: ViewEncapsulation.ShadowDom,
+  template: `
+    <div class="card">
+      <div class="stage" #stage [hidden]="!has3d()"><!-- controls go here --></div>
+      <!-- 2D version of the widget: the fallback when WebGL fails -->
+    </div>
+  `,
+  styles: [`
+    .stage { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; }
+    .stage canvas { display: block; width: 100%; height: 100%; }
+    @media (max-width: 520px) { .stage { aspect-ratio: 4 / 3; } }
+  `],
+})
+export class My3dComponent {
+  readonly has3d = signal(false)
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage')
+  private scene?: MyScene
+  private destroyed = false
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => { this.destroyed = true; this.scene?.dispose() })
+    afterNextRender(async () => {
+      try {
+        const { createMyScene } = await import('./my-scene')
+        if (this.destroyed) return
+        this.has3d.set(true)                       // show the stage so it has a size
+        const scene = await createMyScene(this.stage().nativeElement)
+        if (this.destroyed) scene.dispose(); else this.scene = scene
+      } catch {
+        this.has3d.set(false)                      // no WebGL: keep the 2D widget
+      }
+    })
+  }
+}
+```
+
+**Scene module** (`my-scene.ts`) - checklist:
+
+1. `const THREE = await import('three')`, and addons from `three/addons/...`
+   (for example `three/addons/lines/LineSegments2.js`). Never a static value import.
+2. For types, use `import type { Vector3, BufferGeometry, ... } from 'three'`. Do NOT use
+   `InstanceType<typeof THREE.X>`: it gives generic types that fail the Vite type check
+   (the dev server answers the module with HTTP 500, the catch runs, and the stage stays hidden).
+3. Track every geometry, material and texture in an array, and dispose them all in `dispose()`,
+   plus `renderer.dispose()`, `cancelAnimationFrame`, observer `disconnect()`, and canvas removal.
+4. Render only when something changed. Use a `ResizeObserver` on the stage to refit the camera,
+   and an `IntersectionObserver` to stop rendering while the widget is off screen.
+5. Respect `prefers-reduced-motion`: skip the travel animation and show the end state.
+6. Give the canvas `role="img"` and an `aria-label`. Cap `setPixelRatio` at 2.
+
+Check: after `npx nx build blog-app`, `.vercel/output/static/assets/` must have separate
+`three.module-*.js` and `my-scene-*.js` chunks, and `index.html` must not contain three.js code.
+
+Reference: `apps/blog-app/src/content/2026-12-29-mac-mini-2012-homelab-ubuntu-docker-pihole/`
+(`dns-scene.ts`, `dns-reach.component.ts`).
+
 ## Palette reference
 
 | Token | Value | Use |
