@@ -194,6 +194,6 @@ The last case is the real limit. Uptime Kuma runs on the Mac mini, so when the M
 | Monitoring | Uptime Kuma, 4 monitors, every 60 seconds |
 | Alerts | ntfy push to my phone |
 
-The Mac mini barely notices any of it. The weakest part of the setup is now the 14-year-old SSD, so the next step is backups: the compose files, the `.env` passwords and the app data, copied off the machine every night.
+The Mac mini barely notices any of it. The weakest part of the setup is now the 14-year-old SSD, so the next step is backups: the compose files, the `.env` passwords and the app data, copied off the machine every night. [Part 3](/blog/2027-01-01-mac-mini-homelab-restic-backblaze-b2-backups) does that with restic and Backblaze B2.
 
 If you missed it, [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole) covers the Ubuntu install, Docker, Pi-hole and the router setting that took my server offline.
