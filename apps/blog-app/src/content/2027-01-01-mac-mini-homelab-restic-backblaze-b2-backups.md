@@ -219,7 +219,17 @@ apt install -y sqlite3
 ExecStartPre=/usr/bin/sqlite3 /home/dalenguyen/homelab/uptime-kuma/data/kuma.db ".backup /home/dalenguyen/homelab/uptime-kuma/data/kuma-snapshot.db"
 ```
 
-`kuma-snapshot.db` is in the backed-up folder, so restic picks it up. To restore Kuma, stop the container and copy `kuma-snapshot.db` over `kuma.db`.
+`kuma-snapshot.db` is in the backed-up folder, so restic picks it up. To restore Kuma, put the restored `data` folder in place, then:
+
+```bash
+cd ~/homelab/uptime-kuma
+docker compose stop
+sudo rm -f data/kuma.db-wal data/kuma.db-shm
+sudo cp data/kuma-snapshot.db data/kuma.db
+docker compose start
+```
+
+Do not skip the `rm`. The backup also holds the `-wal` file from the live database. If it stays next to the restored `kuma.db`, SQLite can replay it into the clean copy when Kuma starts, and you are back to a mixed database.
 
 I did not do this for Pi-hole. Its database, `pihole-FTL.db`, is only the query history. If that copy breaks, I lose some old log lines, not settings.
 
