@@ -1,11 +1,11 @@
 ---
 title: "Turning a 2012 Mac mini into a Homelab with Ubuntu Server, Docker and Pi-hole"
-slug: 2026-12-29-mac-mini-2012-homelab-ubuntu-docker-pihole
+slug: 2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole
 description: A late 2012 Mac mini makes a good small home server. Here is the full setup - bootable USB, Ubuntu Server, a browser dashboard, Docker and Pi-hole - plus the old Broadcom Wi-Fi chip and the router setting that took my server offline.
 categories: ['homelab', 'linux', 'docker', 'self-hosted']
 coverImage: https://dalenguyen.me/assets/images/blog/mac-mini-2012-homelab-ubuntu-docker-pihole.png
 profileImage: assets/images/dale-nguyen-avatar.webp
-published: 2026-12-29T12:00:00.000Z
+published: 2026-12-30T12:00:00.000Z
 author: Dale Nguyen
 draft: false
 ---

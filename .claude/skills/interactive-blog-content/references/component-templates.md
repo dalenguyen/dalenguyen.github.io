@@ -237,7 +237,7 @@ export class My3dComponent {
 Check: after `npx nx build blog-app`, `.vercel/output/static/assets/` must have separate
 `three.module-*.js` and `my-scene-*.js` chunks, and `index.html` must not contain three.js code.
 
-Reference: `apps/blog-app/src/content/2026-12-29-mac-mini-2012-homelab-ubuntu-docker-pihole/`
+Reference: `apps/blog-app/src/content/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole/`
 (`dns-scene.ts`, `dns-reach.component.ts`).
 
 ## Palette reference

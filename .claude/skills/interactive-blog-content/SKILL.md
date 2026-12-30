@@ -138,7 +138,7 @@ living reference and contains three patterns to copy from:
   interval cleaned up in `ngOnDestroy`).
 
 For a three.js 3D widget, copy the structure (not the objects) from
-`apps/blog-app/src/content/2026-12-29-mac-mini-2012-homelab-ubuntu-docker-pihole/`:
+`apps/blog-app/src/content/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole/`:
 `dns-scene.ts` (the scene module) and `dns-reach.component.ts` (the widget that loads it).
 The toon-and-ink look is ported from the `homelab` repo (`js/models.js`, `js/scene.js`).
 
