@@ -1,4 +1,15 @@
-import { Component, computed, signal, ViewEncapsulation } from '@angular/core'
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core'
+import type { HomelabScene, Outcome } from './homelab-scene'
 
 interface Hop {
   label: string
@@ -18,9 +29,18 @@ interface Hop {
       </div>
 
       <label class="toggle">
-        <input type="checkbox" [checked]="snat()" (change)="snat.set(!snat())" />
+        <input type="checkbox" [checked]="snat()" [disabled]="busy()" (change)="toggle()" />
         <span><code>--snat-subnet-routes</code> = <b>{{ snat() ? 'true (default)' : 'false' }}</b></span>
       </label>
+
+      <div class="stage" #stage [hidden]="!has3d()">
+        <div class="controls">
+          <button type="button" class="send" [disabled]="busy()" (click)="send()">Send a query from the phone</button>
+        </div>
+        @if (result(); as r) {
+          <div class="result3d" [class.bad]="r.tone === 'bad'" [class.alert]="r.tone === 'alert'">{{ r.screen.replace('\n', ': ') }}</div>
+        }
+      </div>
 
       <ol class="hops">
         @for (h of hops(); track h.label) {
@@ -64,6 +84,19 @@ interface Hop {
         background: #241812; border: 1px solid #5a3420; }
       .result.yes { color: #5ad19a; background: #10241a; border-color: #235a3c; }
       .note { margin: 0; color: #9aa7b5; font-size: 14px; }
+      .stage { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+        background: linear-gradient(#e9f1f7, #cfe0ee); border: 1px solid #30363d; }
+      .stage[hidden] { display: none; }
+      .stage canvas { display: block; width: 100%; height: 100%; }
+      .controls { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .send { flex: 0 1 auto; background: #14213a; color: #f7f7f2; border: 1px solid #14213a; border-radius: 8px;
+        font: inherit; font-size: 13px; font-weight: 600; padding: 6px 10px; cursor: pointer; }
+      .send:disabled { opacity: 0.55; cursor: default; }
+      .result3d { position: absolute; left: 10px; bottom: 10px; font-size: 13px; font-weight: 700; color: #fff;
+        background: #25b36b; border-radius: 8px; padding: 4px 10px; }
+      .result3d.bad { background: #e23d3d; }
+      .result3d.alert { background: #ffc62e; color: #14213a; }
+      @media (max-width: 520px) { .stage { aspect-ratio: 4 / 3; } .send { font-size: 12px; padding: 4px 8px; } }
     `,
   ],
 })
@@ -82,4 +115,50 @@ export class SnatComponent {
           { label: 'Docker into the Pi-hole container', source: '100.99.x.x' },
         ],
   )
+  readonly has3d = signal(false)
+  readonly busy = signal(false)
+  readonly result = signal<Outcome | null>(null)
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage')
+  private scene?: HomelabScene
+  private destroyed = false
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true
+      this.scene?.dispose()
+    })
+    // Browser-only: three.js loads after first render. Without WebGL the
+    // stage stays hidden and the 2D widget below is the whole widget.
+    afterNextRender(async () => {
+      try {
+        const { createHomelabScene } = await import('./homelab-scene')
+        if (this.destroyed) return
+        this.has3d.set(true)
+        const scene = await createHomelabScene(
+          this.stage().nativeElement,
+          '3D view: a DNS query travels from the phone through Tailscale to the Mac mini and into the Pi-hole container. A tag above it shows its source address.',
+        )
+        if (this.destroyed) return scene.dispose()
+        this.scene = scene
+      } catch {
+        this.has3d.set(false)
+      }
+    })
+  }
+
+  send() {
+    if (!this.scene || this.busy()) return
+    this.busy.set(true)
+    this.result.set(null)
+    this.scene.snat(this.snat(), (o) => {
+      this.result.set(o)
+      this.busy.set(false)
+    })
+  }
+
+  toggle() {
+    this.snat.set(!this.snat())
+    this.result.set(null)
+    this.scene?.reset()
+  }
 }

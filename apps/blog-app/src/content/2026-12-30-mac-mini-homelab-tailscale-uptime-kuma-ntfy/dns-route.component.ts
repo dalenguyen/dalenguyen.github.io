@@ -1,4 +1,15 @@
-import { Component, computed, signal, ViewEncapsulation } from '@angular/core'
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core'
+import type { HomelabScene, Outcome, RouteKey } from './homelab-scene'
 
 interface Hop {
   label: string
@@ -7,7 +18,7 @@ interface Hop {
 }
 
 interface Option {
-  key: string
+  key: RouteKey
   label: string
   path: Hop[]
   works: boolean
@@ -51,7 +62,16 @@ const OPTIONS: Option[] = [
 
       <div class="tabs">
         @for (o of options; track o.key) {
-          <button type="button" [class.active]="o.key === picked()" (click)="picked.set(o.key)">{{ o.label }}</button>
+          <button type="button" [class.active]="o.key === picked()" [disabled]="busy()" (click)="pick(o.key)">{{ o.label }}</button>
+        }
+      </div>
+
+      <div class="stage" #stage [hidden]="!has3d()">
+        <div class="controls">
+          <button type="button" class="send" [disabled]="busy()" (click)="send()">Send a DNS query</button>
+        </div>
+        @if (result(); as r) {
+          <div class="result3d" [class.bad]="r.tone === 'bad'">{{ r.screen.replace('\n', ' - ') }}</div>
         }
       </div>
 
@@ -96,11 +116,68 @@ const OPTIONS: Option[] = [
         background: #241812; border: 1px solid #5a3420; }
       .result.yes { color: #5ad19a; background: #10241a; border-color: #235a3c; }
       .note { margin: 0; color: #9aa7b5; font-size: 14px; }
+      .stage { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+        background: linear-gradient(#e9f1f7, #cfe0ee); border: 1px solid #30363d; }
+      .stage[hidden] { display: none; }
+      .stage canvas { display: block; width: 100%; height: 100%; }
+      .controls { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .send { flex: 0 1 auto; background: #14213a; color: #f7f7f2; border-color: #14213a; font-weight: 600; }
+      .send:disabled { opacity: 0.55; cursor: default; }
+      .result3d { position: absolute; left: 10px; bottom: 10px; font-size: 13px; font-weight: 700; color: #fff;
+        background: #25b36b; border-radius: 8px; padding: 4px 10px; }
+      .result3d.bad { background: #e23d3d; }
+      @media (max-width: 520px) { .stage { aspect-ratio: 4 / 3; } .send { font-size: 12px; padding: 4px 8px; } }
     `,
   ],
 })
 export class DnsRouteComponent {
   readonly options = OPTIONS
-  readonly picked = signal('route')
+  readonly picked = signal<RouteKey>('route')
   readonly option = computed(() => OPTIONS.find((o) => o.key === this.picked()) ?? OPTIONS[0])
+  readonly has3d = signal(false)
+  readonly busy = signal(false)
+  readonly result = signal<Outcome | null>(null)
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage')
+  private scene?: HomelabScene
+  private destroyed = false
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true
+      this.scene?.dispose()
+    })
+    // Browser-only: three.js loads after first render. Without WebGL the
+    // stage stays hidden and the 2D path below is the whole widget.
+    afterNextRender(async () => {
+      try {
+        const { createHomelabScene } = await import('./homelab-scene')
+        if (this.destroyed) return
+        this.has3d.set(true)
+        const scene = await createHomelabScene(
+          this.stage().nativeElement,
+          '3D view: a phone on cellular, a cell tower, the internet, and the home router, Mac mini and Pi-hole. A packet shows where the DNS query goes.',
+        )
+        if (this.destroyed) return scene.dispose()
+        this.scene = scene
+      } catch {
+        this.has3d.set(false)
+      }
+    })
+  }
+
+  pick(key: RouteKey) {
+    this.picked.set(key)
+    this.result.set(null)
+    this.scene?.reset()
+  }
+
+  send() {
+    if (!this.scene || this.busy()) return
+    this.busy.set(true)
+    this.result.set(null)
+    this.scene.route(this.picked(), (o) => {
+      this.result.set(o)
+      this.busy.set(false)
+    })
+  }
 }

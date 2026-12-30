@@ -1,9 +1,20 @@
-import { Component, computed, signal, ViewEncapsulation } from '@angular/core'
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+  ViewEncapsulation,
+} from '@angular/core'
+import type { FailKey, HomelabScene, Outcome } from './homelab-scene'
 
 type State = 'up' | 'down' | 'unknown'
 
 interface Failure {
-  key: string
+  key: FailKey
   label: string
   monitors: Record<string, State>
   alert: 'yes' | 'late' | 'no'
@@ -61,7 +72,16 @@ const FAILURES: Failure[] = [
 
       <div class="tabs">
         @for (f of failures; track f.key) {
-          <button type="button" [class.active]="f.key === picked()" (click)="picked.set(f.key)">{{ f.label }}</button>
+          <button type="button" [class.active]="f.key === picked()" [disabled]="busy()" (click)="pick(f.key)">{{ f.label }}</button>
+        }
+      </div>
+
+      <div class="stage" #stage [hidden]="!has3d()">
+        <div class="controls">
+          <button type="button" class="send" [disabled]="busy()" (click)="send()">Break it</button>
+        </div>
+        @if (result(); as r) {
+          <div class="result3d" [class.bad]="r.tone === 'bad'" [class.alert]="r.tone === 'alert'">{{ r.screen.replace('\n', ' - ') }}</div>
         }
       </div>
 
@@ -108,14 +128,74 @@ const FAILURES: Failure[] = [
       .result.late { color: #f2c46d; background: #241f10; border-color: #5a4a20; }
       .result.no { color: #ff8a5c; background: #241812; border-color: #5a3420; }
       .note { margin: 0; color: #9aa7b5; font-size: 14px; }
+      .stage { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+        background: linear-gradient(#e9f1f7, #cfe0ee); border: 1px solid #30363d; }
+      .stage[hidden] { display: none; }
+      .stage canvas { display: block; width: 100%; height: 100%; }
+      .controls { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .send { flex: 0 1 auto; background: #14213a; color: #f7f7f2; border: 1px solid #14213a; border-radius: 8px;
+        font: inherit; font-size: 13px; font-weight: 600; padding: 6px 10px; cursor: pointer; }
+      .send:disabled { opacity: 0.55; cursor: default; }
+      .result3d { position: absolute; left: 10px; bottom: 10px; font-size: 13px; font-weight: 700; color: #fff;
+        background: #25b36b; border-radius: 8px; padding: 4px 10px; }
+      .result3d.bad { background: #e23d3d; }
+      .result3d.alert { background: #ffc62e; color: #14213a; }
+      @media (max-width: 520px) { .stage { aspect-ratio: 4 / 3; } .send { font-size: 12px; padding: 4px 8px; } }
     `,
   ],
 })
 export class FailureAlertsComponent {
   readonly failures = FAILURES
   readonly monitors = MONITORS
-  readonly picked = signal('pihole')
+  readonly picked = signal<FailKey>('pihole')
   readonly failure = computed(() => FAILURES.find((f) => f.key === this.picked()) ?? FAILURES[0])
+
+  readonly has3d = signal(false)
+  readonly busy = signal(false)
+  readonly result = signal<Outcome | null>(null)
+  private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage')
+  private scene?: HomelabScene
+  private destroyed = false
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true
+      this.scene?.dispose()
+    })
+    // Browser-only: three.js loads after first render. Without WebGL the
+    // stage stays hidden and the 2D widget below is the whole widget.
+    afterNextRender(async () => {
+      try {
+        const { createHomelabScene } = await import('./homelab-scene')
+        if (this.destroyed) return
+        this.has3d.set(true)
+        const scene = await createHomelabScene(
+          this.stage().nativeElement,
+          '3D view: the home router, Mac mini with Uptime Kuma, Pi-hole, the internet and a phone. Break one part and see if the alert reaches the phone.',
+        )
+        if (this.destroyed) return scene.dispose()
+        this.scene = scene
+      } catch {
+        this.has3d.set(false)
+      }
+    })
+  }
+
+  send() {
+    if (!this.scene || this.busy()) return
+    this.busy.set(true)
+    this.result.set(null)
+    this.scene.failure(this.picked(), (o) => {
+      this.result.set(o)
+      this.busy.set(false)
+    })
+  }
+
+  pick(key: FailKey) {
+    this.picked.set(key)
+    this.result.set(null)
+    this.scene?.reset()
+  }
 
   stateLabel(s: State): string {
     return s === 'up' ? 'up' : s === 'down' ? 'down' : 'not checked'
