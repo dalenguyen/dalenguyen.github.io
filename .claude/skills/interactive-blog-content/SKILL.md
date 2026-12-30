@@ -30,6 +30,33 @@ interact with: live charts, a slider/calculator, a toggle, an animated or step-t
 diagram, or any bespoke widget. For static posts (text, images, code blocks only), this
 skill is unnecessary.
 
+## Pick what to build from the article, not from the examples
+
+A widget is worth adding only if it makes one idea in the post easier to understand
+than the text alone. Find the hardest idea first, then choose the form:
+
+| The idea is about... | Good widget | Example |
+|---|---|---|
+| Size, cost or a trade-off | Slider or calculator with a live result | KV cache memory vs context length |
+| Comparing options | Tabs or a chooser with a verdict | Where to set DNS for Pi-hole |
+| Order of events or a process | Step-through diagram | How a worker survives a crash |
+| Numbers across items | Bar chart (shared component) | Decode speed by prompt length |
+| Something moving through space or a structure | 3D scene | A DNS query through a home network |
+
+The subject can be anything: a molecule, a queue, a cache, a recipe, a solar panel,
+a timeline, a data structure. The examples in this repo (devices, routers) are only examples.
+Do not reuse their objects unless the post is about them.
+
+**Performance rules (every widget):**
+1. Prefer the lightest form that teaches the idea. Plain HTML/CSS or SVG beats canvas,
+   and canvas beats WebGL. Use 3D only when depth or movement in space is the point.
+2. Heavy libraries (three.js, d3, a physics engine) load with dynamic `import()` after
+   render, never with a static value import. They must ship as their own chunk.
+3. The prerendered HTML ships only the fallback text. No widget code runs during SSR.
+4. Animate only while the widget is on screen and something changed. Respect
+   `prefers-reduced-motion`. Clean up every timer, listener and GPU resource on destroy.
+5. Do not add a widget that only repeats the text. One strong widget beats three weak ones.
+
 ## The three-step recipe
 
 1. **Placeholder** — in the `.md`, drop an empty div with a `data-chart` key and a
@@ -66,6 +93,9 @@ skill is unnecessary.
 - **Bespoke component** — for anything else, write a standalone Angular component in the
   post folder. See `references/component-templates.md` for a ready-to-adapt ShadowDom,
   signal-based skeleton.
+- **3D scene (three.js)** - when depth or movement in space is the idea (a packet through
+  a network, a molecule, layers of a system, a physical object). Any subject works. `three@0.170` is already installed. Keep three.js out of the main bundle
+  and keep a 2D fallback. See section 6 of `references/component-templates.md`.
 
 ## Gotchas (read before authoring — each has bitten this codebase)
 
@@ -106,6 +136,11 @@ living reference and contains three patterns to copy from:
 - `kv-slider.component.ts` — a bespoke single-output slider (signals + computed).
 - `mount-flow.component.ts` — a bespoke step-through diagram (clickable stepper, Play/Prev/Next,
   interval cleaned up in `ngOnDestroy`).
+
+For a three.js 3D widget, copy the structure (not the objects) from
+`apps/blog-app/src/content/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole/`:
+`dns-scene.ts` (the scene module) and `dns-reach.component.ts` (the widget that loads it).
+The toon-and-ink look is ported from the `homelab` repo (`js/models.js`, `js/scene.js`).
 
 Shared engine: `src/app/blog/charts/` (`bar-chart.component.ts`, `chart.types.ts`,
 `mount-charts.ts`). The route that mounts: `src/app/routes/blog/[slug].ts`.
