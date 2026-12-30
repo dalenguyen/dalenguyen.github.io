@@ -13,7 +13,7 @@
  * in `apps/blog-app/src/styles.css`, and copy `themes/_template`.
  */
 
-export type SeasonId = 'halloween' | 'christmas' | 'autumn' | 'winter' | 'newyear'
+export type SeasonId = 'halloween' | 'christmas' | 'spring' | 'summer' | 'autumn' | 'winter' | 'newyear'
 
 export interface SeasonWindow {
   id: SeasonId
@@ -42,7 +42,7 @@ export const SEASON_STORAGE_KEY = 'season'
 /**
  * ORDER MATTERS — first match wins. Two kinds of window live here:
  *   - Occasions (Halloween, Christmas, ...): about one week. Listed FIRST.
- *   - Seasons (Autumn, Winter, ...): the long backdrop, ~3 months. Listed AFTER.
+ *   - Seasons (Spring, Summer, Autumn, Winter): the long backdrop, ~3 months. Listed AFTER.
  * An occasion may sit inside a season; because it comes first, it takes over
  * for its week and the season resumes on either side. Occasions must not
  * overlap each other, and seasons must not overlap each other.
@@ -55,6 +55,8 @@ export const SEASON_WINDOWS: readonly SeasonWindow[] = [
   // { id: 'newyear', label: 'New Year', icon: '🎆', from: '12-31', to: '01-02', themeColor: '#0b0a16' },
 
   // --- Seasons ---
+  { id: 'spring', label: 'Spring', icon: '🌸', from: '03-20', to: '06-20', themeColor: '#111512' },
+  { id: 'summer', label: 'Summer', icon: '☀️', from: '06-21', to: '09-21', themeColor: '#0e1316' },
   { id: 'autumn', label: 'Autumn', icon: '🍂', from: '09-22', to: '12-20', themeColor: '#15100c' },
   { id: 'winter', label: 'Winter', icon: '❄️', from: '12-21', to: '03-19', themeColor: '#0c1118' },
 ]

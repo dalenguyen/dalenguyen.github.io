@@ -11,9 +11,22 @@ describe('monthDay', () => {
 })
 
 describe('resolveSeason', () => {
-  it('returns null well outside every window', () => {
-    expect(resolveSeason(on(9, 16))).toBeNull()
-    expect(resolveSeason(on(6, 1))).toBeNull()
+  it('covers every day of the year', () => {
+    for (let d = new Date(2026, 0, 1, 12); d.getFullYear() === 2026; d.setDate(d.getDate() + 1)) {
+      expect(resolveSeason(d)).not.toBeNull()
+    }
+  })
+
+  it('runs spring from the equinox to the solstice eve', () => {
+    expect(resolveSeason(on(3, 20))).toBe('spring')
+    expect(resolveSeason(on(5, 1))).toBe('spring')
+    expect(resolveSeason(on(6, 20))).toBe('spring')
+  })
+
+  it('runs summer from the solstice to the day before autumn', () => {
+    expect(resolveSeason(on(6, 21))).toBe('summer')
+    expect(resolveSeason(on(8, 1))).toBe('summer')
+    expect(resolveSeason(on(9, 21))).toBe('summer')
   })
 
   it('runs autumn from the equinox until christmas takes over', () => {
@@ -40,11 +53,6 @@ describe('resolveSeason', () => {
     expect(resolveSeason(on(1, 1))).toBe('winter')
     expect(resolveSeason(on(2, 14))).toBe('winter')
     expect(resolveSeason(on(3, 19))).toBe('winter')
-    expect(resolveSeason(on(3, 20))).toBeNull()
-  })
-
-  it('excludes the day just before autumn', () => {
-    expect(resolveSeason(on(9, 21))).toBeNull()
   })
 })
 
