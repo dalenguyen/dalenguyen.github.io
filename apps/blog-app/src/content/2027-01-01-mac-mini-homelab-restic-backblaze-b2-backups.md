@@ -295,6 +295,6 @@ One limit from part 2 is still true. Uptime Kuma runs on the same Mac mini. If t
 
 If the SSD dies tonight, I need a new disk, an Ubuntu install, Docker, restic and two secrets from my password manager. Then `restic restore latest` and `docker compose up -d` in each folder, and the homelab is back.
 
-What is left is the fun part: a dashboard to open everything from one page, and maybe an external disk for photos.
+What is left is the fun part: a dashboard to open everything from one page, and maybe an external disk for photos. [Part 4](/blog/2027-01-02-mac-mini-homelab-dashboard-pi-blink-cameras) adds the dashboard, on a Raspberry Pi screen, and private copies of my Blink camera clips.
 
 If you missed them, [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole) covers Ubuntu, Docker and Pi-hole, and [part 2](/blog/2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy) covers Tailscale, auto power-on and phone alerts.
