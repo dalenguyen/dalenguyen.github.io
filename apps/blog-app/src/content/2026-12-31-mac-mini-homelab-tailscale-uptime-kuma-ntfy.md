@@ -1,5 +1,5 @@
 ---
-title: "Homelab Part 2: Tailscale, Auto Power-On and Phone Alerts for a 2012 Mac mini"
+title: "Mac mini Homelab - Tailscale, Auto Power-On and Phone Alerts"
 slug: 2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy
 description: My 2012 Mac mini homelab now starts by itself after a power cut, blocks ads on my phone over cellular with Tailscale and Pi-hole, and sends an alert to my phone when something goes down. Here is the setup, the Tailscale billing trap, and why every device in Pi-hole looked the same.
 categories: ['homelab', 'linux', 'docker', 'self-hosted', 'tailscale']
@@ -7,10 +7,11 @@ coverImage: https://dalenguyen.me/assets/images/blog/mac-mini-2012-homelab-ubunt
 profileImage: assets/images/dale-nguyen-avatar.webp
 published: 2026-12-31T12:00:00.000Z
 author: Dale Nguyen
+series: Mac mini Homelab
 draft: false
 ---
 
-In [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole), I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole. At the end it worked, but only at home, and only while nobody pulled the plug.
+In the first post, I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole. At the end it worked, but only at home, and only while nobody pulled the plug.
 
 This post fixes that. The server now:
 
@@ -21,7 +22,7 @@ This post fixes that. The server now:
 
 All of it is free. The whole evening took about two hours, and most of that was one billing page and one confusing log.
 
-As in part 1, I used Claude Code. This time it also deployed Uptime Kuma over SSH and filled in the monitor forms in Chrome for me.
+As before, I used Claude Code. This time it also deployed Uptime Kuma over SSH and filled in the monitor forms in Chrome for me.
 
 In the examples, the server is `192.168.1.50` and the router is `192.168.1.1`. Replace them with your own addresses.
 
@@ -76,7 +77,7 @@ sudo tailscale up --accept-dns=false --advertise-routes=192.168.1.50/32
 Open the link that it prints and sign in. Two of these options need a reason:
 
 - **`--accept-dns=false`** keeps the server on its own DNS settings. The server must not send its own lookups through Tailscale to itself.
-- **`--advertise-routes=192.168.1.50/32`** lets other Tailscale devices reach the server's home address, and only that one address. In part 1, Pi-hole's port 53 is tied to `192.168.1.50`. It does not answer on the server's Tailscale address (`100.x.x.x`). With this route, a phone on cellular can still send DNS to `192.168.1.50`, and I did not have to change the Pi-hole setup.
+- **`--advertise-routes=192.168.1.50/32`** lets other Tailscale devices reach the server's home address, and only that one address. In the first post, Pi-hole's port 53 is tied to `192.168.1.50`. It does not answer on the server's Tailscale address (`100.x.x.x`). With this route, a phone on cellular can still send DNS to `192.168.1.50`, and I did not have to change the Pi-hole setup.
 
 <div data-chart="dns-route">Comparison: where a phone on cellular sends its DNS query - to the server's Tailscale address (no answer), to 192.168.1.50 without a route (no answer), or to 192.168.1.50 with the /32 route (Pi-hole answers). Enable JavaScript to view.</div>
 
@@ -194,6 +195,4 @@ The last case is the real limit. Uptime Kuma runs on the Mac mini, so when the M
 | Monitoring | Uptime Kuma, 4 monitors, every 60 seconds |
 | Alerts | ntfy push to my phone |
 
-The Mac mini barely notices any of it. The weakest part of the setup is now the 14-year-old SSD, so the next step is backups: the compose files, the `.env` passwords and the app data, copied off the machine every night. [Part 3](/blog/2027-01-01-mac-mini-homelab-restic-backblaze-b2-backups) does that with restic and Backblaze B2.
-
-If you missed it, [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole) covers the Ubuntu install, Docker, Pi-hole and the router setting that took my server offline.
+The Mac mini barely notices any of it. The weakest part of the setup is now the 14-year-old SSD, so the next step is backups: the compose files, the `.env` passwords and the app data, copied off the machine every night. The next post does that with restic and Backblaze B2.
