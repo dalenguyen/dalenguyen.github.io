@@ -1,5 +1,5 @@
 ---
-title: "Homelab Part 4: A Raspberry Pi Dashboard and Private Copies of My Blink Camera Clips"
+title: "Mac mini Homelab - A Raspberry Pi Dashboard and Private Copies of My Blink Camera Clips"
 slug: 2027-01-02-mac-mini-homelab-dashboard-pi-blink-cameras
 description: My Mac mini homelab now has a dashboard on an old Raspberry Pi 2 with a 7-inch screen, a watchdog that checks the server from outside, and a copy of every Blink motion clip on my own disk. Here is how I kept the dashboard read-only, why the Blink password is never stored, and how the clips play in a modal on the dashboard.
 categories: ['homelab', 'linux', 'docker', 'self-hosted', 'security']
@@ -7,10 +7,11 @@ coverImage: https://dalenguyen.me/assets/images/blog/mac-mini-2012-homelab-ubunt
 profileImage: assets/images/dale-nguyen-avatar.webp
 published: 2027-01-02T12:00:00.000Z
 author: Dale Nguyen
+series: Mac mini Homelab
 draft: false
 ---
 
-In [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole), I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole. In [part 2](/blog/2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy), I added Tailscale and phone alerts with Uptime Kuma and ntfy. In [part 3](/blog/2027-01-01-mac-mini-homelab-restic-backblaze-b2-backups), I added nightly encrypted backups.
+Earlier in this series, I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole, added Tailscale and phone alerts with Uptime Kuma and ntfy, and added nightly encrypted backups.
 
 This post is the fun part. The homelab now has:
 
@@ -20,7 +21,7 @@ This post is the fun part. The homelab now has:
 
 The theme of this post is security. A dashboard sees every service, and camera clips are the most private data in the house. For each part, I show what it can touch and what it cannot.
 
-As in the other parts, I used Claude Code. It wrote the scripts and tested the pages in Chrome. I typed the Blink password and the 2FA code myself.
+As before, I used Claude Code. It wrote the scripts and tested the pages in Chrome. I typed the Blink password and the 2FA code myself.
 
 ## Part A - the dashboard
 
@@ -159,7 +160,7 @@ The screenshot at the top of Part A is the result: everything fits on the 7" scr
 
 ### Who watches the watcher?
 
-In part 2, I wrote down a limit: Uptime Kuma runs on the Mac mini. If the Mac mini is dead, Kuma is dead too, and nobody tells my phone.
+Earlier in this series, I wrote down a limit: Uptime Kuma runs on the Mac mini. If the Mac mini is dead, Kuma is dead too, and nobody tells my phone.
 
 The Pi is a second machine on the network, so now it checks the Mac mini from outside. A shell script runs from cron every 5 minutes. It checks three things:
 
@@ -313,7 +314,7 @@ This is not a service that keeps running. Cron starts the container every 30 min
 */30 * * * * cd $HOME/homelab/blink && docker compose run --rm -q blink >> $HOME/homelab/blink/sync.log 2>&1
 ```
 
-The alert works like the backup alert in part 3. In Uptime Kuma, I made a **Push** monitor with a 2-hour interval. The script calls the push URL only at the end of a good run:
+The alert works like the backup alert in the last post. In Uptime Kuma, I made a **Push** monitor with a 2-hour interval. The script calls the push URL only at the end of a good run:
 
 ```python
 if os.environ.get("KUMA_PUSH_URL"):
@@ -447,5 +448,3 @@ The security rules from this post, in one list:
 3. **Mount data read-only** in every container that only needs to read it.
 4. **No login means no internet.** LAN and Tailscale only.
 5. **Alert on silence.** A push monitor finds the jobs that stop quietly.
-
-If you missed them, [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole) covers Ubuntu, Docker and Pi-hole, [part 2](/blog/2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy) covers Tailscale and phone alerts, and [part 3](/blog/2027-01-01-mac-mini-homelab-restic-backblaze-b2-backups) covers backups.

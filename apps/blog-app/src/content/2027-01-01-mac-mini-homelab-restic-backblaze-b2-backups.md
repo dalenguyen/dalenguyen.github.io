@@ -1,5 +1,5 @@
 ---
-title: "Homelab Part 3: Nightly Encrypted Backups to Backblaze B2 with restic"
+title: "Mac mini Homelab - Nightly Encrypted Backups to Backblaze B2 with restic"
 slug: 2027-01-01-mac-mini-homelab-restic-backblaze-b2-backups
 description: My 2012 Mac mini homelab now backs itself up every night to Backblaze B2 with restic, for free. Here is the bucket setup, the systemd timer, the retention rules, a real restore test, the SQLite trap, and how Uptime Kuma tells my phone when a backup does not happen.
 categories: ['homelab', 'linux', 'docker', 'self-hosted', 'backup']
@@ -7,12 +7,13 @@ coverImage: https://dalenguyen.me/assets/images/blog/mac-mini-2012-homelab-ubunt
 profileImage: assets/images/dale-nguyen-avatar.webp
 published: 2027-01-01T12:00:00.000Z
 author: Dale Nguyen
+series: Mac mini Homelab
 draft: false
 ---
 
-In [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole), I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole. In [part 2](/blog/2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy), I added Tailscale, auto power-on and phone alerts with Uptime Kuma and ntfy.
+Earlier in this series, I turned a late 2012 Mac mini into a home server with Ubuntu Server, Docker and Pi-hole, then added Tailscale, auto power-on and phone alerts with Uptime Kuma and ntfy.
 
-At the end of part 2, the weakest part of the setup was the 14-year-old SSD. If it dies, I lose every compose file, every `.env` password and the Uptime Kuma history. This post fixes that. The server now:
+After that, the weakest part of the setup was the 14-year-old SSD. If it dies, I lose every compose file, every `.env` password and the Uptime Kuma history. This post fixes that. The server now:
 
 1. **Backs up `~/homelab` every night** to Backblaze B2, encrypted on the server before it leaves.
 2. **Keeps 7 daily, 4 weekly and 6 monthly snapshots,** and deletes the rest.
@@ -20,7 +21,7 @@ At the end of part 2, the weakest part of the setup was the 14-year-old SSD. If 
 
 It costs nothing. The whole setup took about 45 minutes, and the restore test took 2.
 
-As in parts 1 and 2, I used Claude Code. It wrote the systemd units and filled in the Uptime Kuma form in Chrome for me. I typed every key and password myself.
+As before, I used Claude Code. It wrote the systemd units and filled in the Uptime Kuma form in Chrome for me. I typed every key and password myself.
 
 ## What to back up
 
@@ -237,7 +238,7 @@ I did not do this for Pi-hole. Its database, `pihole-FTL.db`, is only the query 
 
 Backups fail quietly. The B2 key expires, the disk fills up, the Mac mini is off for a weekend, and you find out on the day you need a restore.
 
-Uptime Kuma from part 2 can watch for this with a **Push** monitor. Most monitors go out and check something. A push monitor waits for a call, and if the call does not come in time, it goes down and ntfy sends the alert to my phone.
+Uptime Kuma from the last post can watch for this with a **Push** monitor. Most monitors go out and check something. A push monitor waits for a call, and if the call does not come in time, it goes down and ntfy sends the alert to my phone.
 
 In Uptime Kuma, **Add New Monitor**:
 
@@ -247,7 +248,7 @@ In Uptime Kuma, **Add New Monitor**:
 | Friendly Name | restic backup |
 | Heartbeat Interval | `90000` seconds (25 hours) |
 | Retries | `0` |
-| Notifications | ntfy, from part 2 |
+| Notifications | ntfy, from the last post |
 
 Kuma shows a push URL. Add it to the service as the last line:
 
@@ -281,7 +282,7 @@ Pick a night below and run it. See which steps run, and whether my phone finds o
 
 <div data-chart="backup-run">Step list: on a good night, the Kuma database copy, the backup, the prune and the push all run, and the Kuma monitor stays up. If B2 cannot be reached, the backup fails, prune and push are skipped, and about an hour later Kuma marks the monitor down and ntfy alerts the phone. The restore test shows that only SQLite temporary files differ. Enable JavaScript to view.</div>
 
-One limit from part 2 is still true. Uptime Kuma runs on the same Mac mini. If the whole server is dead, Kuma cannot send the "backup missed" alert either. But the Pi-hole monitors stop too, and an empty phone is a sign in itself.
+One limit from the last post is still true. Uptime Kuma runs on the same Mac mini. If the whole server is dead, Kuma cannot send the "backup missed" alert either. But the Pi-hole monitors stop too, and an empty phone is a sign in itself.
 
 ## Where it is now
 
@@ -295,6 +296,4 @@ One limit from part 2 is still true. Uptime Kuma runs on the same Mac mini. If t
 
 If the SSD dies tonight, I need a new disk, an Ubuntu install, Docker, restic and two secrets from my password manager. Then `restic restore latest` and `docker compose up -d` in each folder, and the homelab is back.
 
-What is left is the fun part: a dashboard to open everything from one page, and maybe an external disk for photos. [Part 4](/blog/2027-01-02-mac-mini-homelab-dashboard-pi-blink-cameras) adds the dashboard, on a Raspberry Pi screen, and private copies of my Blink camera clips.
-
-If you missed them, [part 1](/blog/2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole) covers Ubuntu, Docker and Pi-hole, and [part 2](/blog/2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy) covers Tailscale, auto power-on and phone alerts.
+What is left is the fun part: a dashboard to open everything from one page, and maybe an external disk for photos.

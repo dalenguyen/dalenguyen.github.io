@@ -1,5 +1,5 @@
 ---
-title: "Turning a 2012 Mac mini into a Homelab with Ubuntu Server, Docker and Pi-hole"
+title: "Mac mini Homelab - Turning a 2012 Mac mini into a Home Server with Ubuntu, Docker and Pi-hole"
 slug: 2026-12-30-mac-mini-2012-homelab-ubuntu-docker-pihole
 description: A late 2012 Mac mini makes a good small home server. Here is the full setup - bootable USB, Ubuntu Server, a browser dashboard, Docker and Pi-hole - plus the old Broadcom Wi-Fi chip and the router setting that took my server offline.
 categories: ['homelab', 'linux', 'docker', 'self-hosted']
@@ -7,6 +7,7 @@ coverImage: https://dalenguyen.me/assets/images/blog/mac-mini-2012-homelab-ubunt
 profileImage: assets/images/dale-nguyen-avatar.webp
 published: 2026-12-30T12:00:00.000Z
 author: Dale Nguyen
+series: Mac mini Homelab
 draft: false
 ---
 
@@ -235,6 +236,6 @@ Yes. A 14-year-old computer now has a job, and I have a place to try things. If 
 2. Test network changes **from the server**, not from my laptop.
 3. Write down the router's old settings before I change them.
 
-**Next:** in [part 2](/blog/2026-12-31-mac-mini-homelab-tailscale-uptime-kuma-ntfy), the Mac mini starts by itself after a power cut, I reach it from anywhere with Tailscale, and my phone gets an alert when something goes down.
+**Next:** the Mac mini starts by itself after a power cut, I reach it from anywhere with Tailscale, and my phone gets an alert when something goes down.
 
 If you want to see how the parts of a homelab fit together, I also built a set of interactive 3D lessons: [Homelab, Hands On](https://how-to-homelab.vercel.app/).
